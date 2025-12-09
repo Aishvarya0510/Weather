@@ -8,7 +8,6 @@
           [(ngModel)] ="searchText"
           #search>
           <button class="hero__button" type="submit" (click)="onSearch(search.value)">Search</button>
-          {{showNotFound}}
            @if(locations.length > 0) {
              <ul #dropdown class="hero__dropdown glass-card">
               
@@ -19,14 +18,14 @@
                        </li>
                      } 
              </ul>
-             @else if(showNotFound) {
-                        <ul>
+            
+           }
+          @else if(showNotFound) {
+                        <ul #dropdown class="hero__dropdown glass-card">
                            <li class="hero__dropdown-item">No results found</li>
                         </ul>
                        }
      
-           }
-         
         </div>
       </div>
     </section>
