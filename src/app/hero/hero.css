@@ -1,0 +1,49 @@
+
+.hero__dropdown {
+    position: absolute;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: none;
+    border-radius: 20px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    top: 104%;
+    left: 0;
+    right: 0;
+    width: 100%;
+
+  /* Hide scrollbar - Chrome, Safari, Edge */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+   scrollbar-width: none;
+}
+/* Chrome, Safari, Edge */
+.hero__dropdown::-webkit-scrollbar {
+  display: none;
+}
+.hero__dropdown-item {
+padding: 21px;
+    cursor: pointer;
+    border-bottom: 1px solid #eeeeee8a;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.hero__dropdown-item:hover {
+  background-color: color-mix(in oklab,#fff 10%, transparent);
+}
+
+.hero__dropdown-item:last-child {
+  border-bottom: none;
+}
+.hero__dropdown-locationinfo {
+font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.8px;
+}

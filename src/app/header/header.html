@@ -3,9 +3,9 @@
         <a class="header__homelink" href="/">
           <img class="header__logo" src="./assets/images/logo.svg" alt="Weather Now Home" width="197" height="40"/>
          </a>
-          <select class="header__dropdown" name="units" id="units">
-            <option value="">Units</option>
-            <option value="">Imperial</option>
+          <select class="header__dropdown" name="units" id="ddlunits" (change)="onUnitChange($event)">
+            <option value="C">Celsius</option>
+            <option value="F">Fahrenheit</option>
           </select>
       </div>
   </header>

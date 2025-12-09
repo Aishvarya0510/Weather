@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+
 import { CurrentWeather } from '../current-weather/current-weather'
 import { Daily } from '../daily/daily';
 import { Hourly } from '../hourly/hourly';
@@ -13,4 +14,8 @@ import { Hero } from '../hero/hero';
 })
 export class Home {
 
+   ngOnInit(): void {
+   }
+
+ 
 }
