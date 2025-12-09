@@ -4,11 +4,11 @@ import { CurrentWeather } from '../current-weather/current-weather'
 import { Daily } from '../daily/daily';
 import { Hourly } from '../hourly/hourly';
 import { Header } from '../header/header';
-import { Hero } from '../hero/hero';
+import { HeroComponent } from '../hero/hero';
 
 @Component({
   selector: 'app-home',
-  imports: [CurrentWeather,Daily,Hourly,Header,Hero],
+  imports: [CurrentWeather,Daily,Hourly,Header,HeroComponent],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

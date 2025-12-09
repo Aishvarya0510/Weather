@@ -31,7 +31,6 @@ export class WeatherService {
       const lat = localStorage.getItem('lat');
       const lon = localStorage.getItem('lon');
       const value = localStorage.getItem('filterValue');
-      console.log('filter-- ',value,lat,lon);
 
     if(value === 'F') {
        var tempUnit = "fahrenheit";

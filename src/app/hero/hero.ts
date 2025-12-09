@@ -1,36 +1,35 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { WeatherService } from '../weather-service';
 import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
 @Component({
   selector: 'app-hero',
   imports: [CommonModule,FormsModule],
   templateUrl: './hero.html',
   styleUrl: './hero.css',
 })
-export class Hero {
+export class HeroComponent implements OnInit, OnDestroy {
 
-  geoData?: any;
-  searchValue: any;
-  lat:any;
-  lon:any;
   weatherData: any;
-  locations: any = [];
+  locations: any = [] = [];
   searchText = '';
   showNotFound: boolean = false;
   private searchSubject = new Subject<string>();
+  private destroy$ = new Subject<void>();
+
   @ViewChild('dropdown') dropdown!: ElementRef;
 
   constructor(private weatherService: WeatherService) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.searchSubject.pipe(
-      debounceTime(100),
-      distinctUntilChanged(),
+      debounceTime(100), // Waits 100ms after the user stops typing before making API calls 
+      distinctUntilChanged(), //Skips duplicate search terms
       switchMap(text => this.weatherService.searchLocation(text)),
-      map((data: any) => this.extractLocationInfo(data?.results))
+      map((data: any) => this.extractLocationInfo(data?.results)),
+      takeUntil(this.destroy$)  
       ).subscribe((locationInfo: any) => {
         this.locations = locationInfo || [];
         this.showNotFound = this.locations.length === 0 && this.searchText.length >= 2;
@@ -38,7 +37,11 @@ export class Hero {
   }
 
 extractLocationInfo(locations: any[]): any[] {
-  return locations && locations.map((location: any) => ({
+  if(!locations || locations.length === 0) {
+    return [];
+  }
+  return  locations.map((location: any) => ({
+      id: location.id,
       city: location.name,
       state: location.admin1,
       country: location.country,
@@ -46,7 +49,7 @@ extractLocationInfo(locations: any[]): any[] {
       longitude:location.longitude
   }));
 }
-  onSearch(text: any) {
+  onSearch(text: any): void {
     this.searchText = text;
     console.log('Searching for:', text);
 
@@ -60,15 +63,15 @@ extractLocationInfo(locations: any[]): any[] {
          // this.getWeatherApiData();
   }
   
- selectLocation(item: any) {
-    this.searchText = item.city;
+ selectLocation(location: any): void {
+    this.searchText = location.city;
     this.locations = [];
     this.showNotFound = false;
+    localStorage.setItem('lat',location.latitude);
+    localStorage.setItem('lon',location.longitude);
  }
- trackByFn(index: number, item: any) {
-    return item.place_id ?? index;
- }
-   getWeatherApiData() {
+
+  getWeatherApiData(): void {
     this.weatherService.getWeatherData().subscribe({
       next: (weatherData:any) => {
           this.weatherData = weatherData;
@@ -76,5 +79,8 @@ extractLocationInfo(locations: any[]): any[] {
       },
       error: (err) => console.error('Error', err)
     });
+   }
+   ngOnDestroy(): void {
+    this.destroy$.next();
    }
 }
