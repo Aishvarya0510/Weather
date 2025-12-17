@@ -5,7 +5,10 @@ import { Pipe, PipeTransform } from '@angular/core';
   standalone: true,
 })
 export class WeatherIconPipe implements PipeTransform {
-  transform(value: number): string {
+  transform(value: number | undefined | null): string {
+    if (value === null || typeof value === 'undefined') {
+      return '../../assets/images/icon-sunny.webp';
+    }
     if (value === 0) {
       return '../../assets/images/icon-sunny.webp';
     } else if (value >= 1 && value <= 3) {
