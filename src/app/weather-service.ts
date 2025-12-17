@@ -1,52 +1,81 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { catchError, map, switchMap, take } from 'rxjs/operators';
+import { WeatherData } from './weather.interfaces';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WeatherService {
-  
-
   private geoLocation = 'https://geocoding-api.open-meteo.com/v1/search';
-  private weatherApi:any;
 
+  private weatherDataSubject = new BehaviorSubject<WeatherData | null>(null);
+  weatherData$ = this.weatherDataSubject.asObservable();
 
- 
-  constructor(private http: HttpClient) { }
+  private selectedPlaceSubject = new BehaviorSubject<any | null>(null);
+  selectedPlace$ = this.selectedPlaceSubject.asObservable();
 
-  searchLocation(place: any) {
-    const params = new HttpParams()
-    .set('name', place)
-    .set('format','json')
-    .set('count', '10')
-    .set('language','en')
+  private unitsSubject = new BehaviorSubject<'metric' | 'imperial'>('metric');
+  units$ = this.unitsSubject.asObservable();
 
-    return  this.http.get<any[]>(this.geoLocation, {params});
-    
+  constructor(private http: HttpClient) {
+    this.selectedPlace$.pipe(
+      switchMap(place => {
+        if (place) {
+          return this.fetchWeatherData(place.latitude, place.longitude);
+        }
+        return of(null);
+      })
+    ).subscribe(data => this.weatherDataSubject.next(data));
   }
 
-  getWeatherData() {
-   
-      const lat = localStorage.getItem('lat');
-      const lon = localStorage.getItem('lon');
-      const value = localStorage.getItem('filterValue');
+  searchLocation(place: string): Observable<any[]> {
+    if (!place || place.length < 2) {
+      return of([]);
+    }
+    const params = new HttpParams()
+      .set('name', place)
+      .set('format', 'json')
+      .set('count', '5')
+      .set('language', 'en');
 
-    if(value === 'F') {
-       var tempUnit = "fahrenheit";
-       var windUnit = "mph";
-       var precipUnit = "inch";
-    }
-    else {
-       var tempUnit = "celsius";
-       var windUnit = "mph";
-       var precipUnit = "inch";
-    }
-   
-    console.log('tempUnit',tempUnit);
-     
-    this.weatherApi = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&wind_speed_unit=${windUnit}&temperature_unit=${tempUnit}&precipitation_unit=${precipUnit}
-`;
-    return this.http.get(this.weatherApi);
+    return this.http.get<{ results: any[] }>(this.geoLocation, { params }).pipe(
+      map(response => response.results || []),
+      catchError(() => of([]))
+    );
+  }
+
+  selectPlace(place: any) {
+    this.selectedPlaceSubject.next(place);
+  }
+
+  toggleUnits() {
+    this.units$.pipe(take(1)).subscribe(units => {
+      if (units === 'metric') {
+        this.unitsSubject.next('imperial');
+      } else {
+        this.unitsSubject.next('metric');
+      }
+    });
+  }
+
+  private fetchWeatherData(lat: number, lon: number): Observable<WeatherData | null> {
+    const params = new HttpParams()
+      .set('latitude', lat.toString())
+      .set('longitude', lon.toString())
+      .set('daily', 'weather_code,temperature_2m_max,temperature_2m_min')
+      .set('hourly', 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation')
+      .set('current', 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation')
+      .set('temperature_unit', 'celsius')
+      .set('wind_speed_unit', 'kmh')
+      .set('precipitation_unit', 'mm');
+
+    return this.http.get<WeatherData>('https://api.open-meteo.com/v1/forecast', { params }).pipe(
+      catchError(err => {
+        console.error('Error fetching weather data', err);
+        return of(null);
+      })
+    );
   }
 }

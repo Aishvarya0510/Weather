@@ -1,51 +1,15 @@
-  
-                <div class="hourly__content">
-                  <div class="hourly__header">
-                    <h2 class="section__title daily__title">Hourly forecast</h2>
-                    <select name="hourly__select" id="hourlyDay">
-                        <option value="hourly__select-day">Tuesday</option>
-                    </select>
-                  </div>
-                  <div class="hourly__hours">
-                        <div class="hourly__hour">
-                            <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                              <p class="hourly__hour-time">3 PM</p>
-                              <p class="hourly__hour-temp">20&deg;</p>
-                          </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                          </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                        </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                        </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                        </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                        </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon" src ="../../assets/images/icon-sunny.webp" width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                        </div>
-                            <div class="hourly__hour">
-                          <img class="hourly__hour-icon"src ="../../assets/images/icon-sunny.webp"  width ="40" height="40" alt=""/>
-                            <p class="hourly__hour-time">3 PM</p>
-                            <p class="hourly__hour-temp">20&deg;</p>
-                        </div>
-                  </div>
-                </div>
+<div *ngIf="weatherData$ | async as weatherData" class="hourly__content">
+    <div class="hourly__header">
+        <h2 class="section__title daily__title">Hourly forecast</h2>
+        <select name="hourly__select" id="hourlyDay" [(ngModel)]="selectedDay">
+            <option *ngFor="let day of getDays(weatherData)" [value]="day">{{ day | date:'EEEE' }}</option>
+        </select>
+    </div>
+    <div class="hourly__hours">
+        <div class="hourly__hour" *ngFor="let hour of groupHourlyDataByDay(transformHourlyData(weatherData))[selectedDay]">
+            <img class="hourly__hour-icon" [src]="hour.weather_code | weatherIcon" width="40" height="40" alt=""/>
+            <p class="hourly__hour-time">{{ hour.time | date:'h a' }}</p>
+            <p class="hourly__hour-temp">{{ hour.temperature_2m | number:'1.0-0' }}&deg;</p>
+        </div>
+    </div>
+</div>

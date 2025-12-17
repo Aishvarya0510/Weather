@@ -1,37 +1,51 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { WeatherService } from '../weather-service';
+import { FormsModule } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [CommonModule, FormsModule],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
 export class Header {
-  filterUnit: any;
-  weatherData: any;
-   geoData?: any;
-   searchValue: any;
-  constructor(private weatherService: WeatherService) {}
+  searchTerm: string = '';
+  searchResults: any[] = [];
+  showResults: boolean = false;
+  private searchSubject = new Subject<string>();
+
+  constructor(public weatherService: WeatherService) {}
 
   ngOnInit() {
-       localStorage.setItem('filterValue','C');
-    this.weatherService.searchLocation('los angels, ca');
-  }
-  onUnitChange(event: Event) {
-   this.filterUnit = (event.target as HTMLSelectElement).value;  
-   localStorage.setItem('filterValue',this.filterUnit);
-   this.weatherService.searchLocation('los angels, ca');
-    this.getWeatherApiData();
-  }
-  
-   getWeatherApiData() {
-    this.weatherService.getWeatherData().subscribe({
-      next: (weatherData:any) => {
-          this.weatherData = weatherData;
-          console.log(this.weatherData);
-      },
-      error: (err) => console.error('Error', err)
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(term => this.weatherService.searchLocation(term))
+    ).subscribe(results => {
+      this.searchResults = results;
+      this.showResults = true;
     });
-   }
+  }
+
+  search() {
+    if (this.searchTerm) {
+      this.searchSubject.next(this.searchTerm);
+    } else {
+      this.searchResults = [];
+      this.showResults = false;
+    }
+  }
+
+  selectPlace(place: any) {
+    this.weatherService.selectPlace(place);
+    this.searchTerm = '';
+    this.showResults = false;
+  }
+
+  toggleUnits() {
+    this.weatherService.toggleUnits();
+  }
 }
