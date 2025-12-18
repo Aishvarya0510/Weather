@@ -1,11 +1,20 @@
- <header class="header wrapper">
-      <div class="header__content">
-        <a class="header__homelink" href="/">
-          <img class="header__logo" src="./assets/images/logo.svg" alt="Weather Now Home" width="197" height="40"/>
-         </a>
-          <select class="header__dropdown" name="units" id="ddlunits" (change)="onUnitChange($event)">
-            <option value="C">Celsius</option>
-            <option value="F">Fahrenheit</option>
-          </select>
+<header class="header wrapper">
+  <div class="header__content">
+    <a class="header__homelink" href="/">
+      <img class="header__logo" src="./assets/images/logo.svg" alt="Weather Now Home" width="197" height="40"/>
+    </a>
+    <div class="search">
+      <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="search()" class="search-bar" placeholder="Search for a city">
+      <div *ngIf="showResults" class="search-results">
+        <div *ngFor="let place of searchResults" (click)="selectPlace(place)" class="search-result-item">
+          {{ place.name }}, {{ place.country }}
+        </div>
       </div>
-  </header>
+    </div>
+    <div class="units">
+      <button (click)="toggleUnits()" class="units-toggle">
+        Switch to {{ (weatherService.units$ | async) === 'metric' ? 'Imperial' : 'Metric' }}
+      </button>
+    </div>
+  </div>
+</header>
